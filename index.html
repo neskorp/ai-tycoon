@@ -1,289 +1,130 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>AI Tycoon: Создай сверхразум</title>
-    <!-- SDK ВКонтакте (VK Bridge) -->
-    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
-    <style>
-        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-        body {
-            margin: 0; padding: 15px;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0f172a; color: #f8fafc;
-            display: flex; flex-direction: column; align-items: center;
-            min-height: 100vh;
-        }
-        .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
-        .header {
-            background: #1e293b; padding: 15px; border-radius: 16px;
-            display: flex; justify-content: space-between; align-items: center;
-            border: 1px solid #334155;
-        }
-        .stat { text-align: center; }
-        .stat-val { font-size: 20px; font-weight: bold; color: #38bdf8; }
-        .stat-label { font-size: 12px; color: #94a3b8; }
-        .money { color: #4ade80; }
-        .iq { color: #c084fc; }
-
-        .card {
-            background: #1e293b; padding: 16px; border-radius: 16px;
-            border: 1px solid #334155;
-        }
-        .title { font-size: 16px; font-weight: bold; margin-bottom: 10px; display: flex; justify-content: space-between; }
-
-        .btn {
-            width: 100%; padding: 14px; border: none; border-radius: 12px;
-            font-size: 16px; font-weight: bold; cursor: pointer;
-            transition: transform 0.08s, opacity 0.2s; color: white;
-        }
-        .btn:active { transform: scale(0.97); }
-        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .btn-data { background: linear-gradient(135deg, #0284c7, #2563eb); }
-        .btn-train { background: linear-gradient(135deg, #7c3aed, #db2777); margin-top: 10px; }
-        .btn-ad { background: linear-gradient(135deg, #d97706, #ea580c); font-size: 14px; padding: 10px; margin-top: 8px; }
-
-        .progress-wrap {
-            width: 100%; height: 14px; background: #0f172a;
-            border-radius: 8px; overflow: hidden; margin-top: 10px;
-        }
-        .progress-bar {
-            height: 100%; width: 0%; background: linear-gradient(90deg, #a855f7, #ec4899);
-            transition: width 0.1s linear;
-        }
-
-        .shop-item {
-            display: flex; justify-content: space-between; align-items: center;
-            background: #0f172a; padding: 12px; border-radius: 12px; margin-top: 8px;
-        }
-        .shop-info { display: flex; flex-direction: column; }
-        .shop-name { font-weight: bold; font-size: 14px; }
-        .shop-desc { font-size: 12px; color: #94a3b8; }
-        .btn-buy {
-            background: #10b981; color: #022c22; border: none;
-            padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer;
-        }
-        .btn-buy:disabled { background: #334155; color: #64748b; }
-        .toast {
-            position: fixed; bottom: 20px; background: #334155; color: #fff;
-            padding: 10px 18px; border-radius: 20px; font-size: 13px;
-            opacity: 0; transition: opacity 0.3s; pointer-events: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>AI Tycoon</title>
+<style>
+*{box-sizing:border-box;user-select:none}
+body{margin:0;padding:15px;font-family:sans-serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center}
+.box{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
+.row,.card{background:#1e293b;padding:14px;border-radius:14px;border:1px solid #334155}
+.row{display:flex;justify-content:space-around;text-align:center}
+.val{font-size:20px;font-weight:bold;color:#38bdf8}
+.lbl{font-size:12px;color:#94a3b8}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:bold;color:#fff;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.4}
+.b1{background:#2563eb;margin-top:0}.b2{background:#9333ea}.b3{background:#ea580c;font-size:13px}
+.bar-bg{height:12px;background:#0f172a;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar{height:100%;width:0;background:#ec4899}
+.item{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:10px;border-radius:10px;margin-top:8px}
+.buy{background:#10b981;color:#000;border:none;padding:8px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
+.buy:disabled{background:#334155;color:#64748b}
+</style>
 </head>
 <body>
-
-<div class="container">
-    <div class="header">
-        <div class="stat">
-            <div class="stat-val" id="dataVal">0</div>
-            <div class="stat-label">Датасеты (ГБ)</div>
-        </div>
-        <div class="stat">
-            <div class="stat-val iq" id="iqVal">1.0</div>
-            <div class="stat-label">IQ Нейросети</div>
-        </div>
-        <div class="stat">
-            <div class="stat-val money">$<span id="moneyVal">0</span></div>
-            <div class="stat-label">Баланс (+$<span id="incomeVal">0</span>/с)</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="title">
-            <span>🧠 Лаборатория ИИ</span>
-            <span id="boostBadge" style="color:#fbbf24; font-size:13px;"></span>
-        </div>
-        <button class="btn btn-data" onclick="collectData()">📥 Собрать данные (+<span id="clickPower">1</span> ГБ)</button>
-        
-        <button class="btn btn-train" id="trainBtn" onclick="startTraining()">
-            ⚡ Обучить модель (нужно <span id="trainCost">10</span> ГБ)
-        </button>
-        <div class="progress-wrap">
-            <div class="progress-bar" id="trainBar"></div>
-        </div>
-
-        <!-- Реклама за вознаграждение ВК -->
-        <button class="btn btn-ad" onclick="watchAdBoost()">🎬 Смотреть рекламу: Х2 доход и данные (60 сек)</button>
-    </div>
-
-    <div class="card">
-        <div class="title">🖥️ Оборудование и парсеры</div>
-        
-        <div class="shop-item">
-            <div class="shop-info">
-                <span class="shop-name">🕷️ Веб-парсер (ур. <span id="lvlParser">0</span>)</span>
-                <span class="shop-desc">+2 ГБ данных в секунду</span>
-            </div>
-            <button class="btn-buy" id="buyParser" onclick="buyUpgrade('parser')">$15</button>
-        </div>
-
-        <div class="shop-item">
-            <div class="shop-info">
-                <span class="shop-name">🎮 Игровая GPU (ур. <span id="lvlGpu">0</span>)</span>
-                <span class="shop-desc">+5 $/сек от API и +2 к клику</span>
-            </div>
-            <button class="btn-buy" id="buyGpu" onclick="buyUpgrade('gpu')">$50</button>
-        </div>
-
-        <div class="shop-item">
-            <div class="shop-info">
-                <span class="shop-name">🏢 Дата-центр (ур. <span id="lvlDc">0</span>)</span>
-                <span class="shop-desc">+35 $/сек и авто-сбор +15 ГБ/с</span>
-            </div>
-            <button class="btn-buy" id="buyDc" onclick="buyUpgrade('dc')">$300</button>
-        </div>
-    </div>
+<div class="box">
+  <div class="row">
+    <div><div class="val" id="d">0</div><div class="lbl">Датасеты (ГБ)</div></div>
+    <div><div class="val" style="color:#c084fc" id="iq">1.0</div><div class="lbl">IQ ИИ</div></div>
+    <div><div class="val" style="color:#4ade80">$<span id="m">0</span></div><div class="lbl">+$<span id="inc">0</span>/с</div></div>
+  </div>
+  <div class="card">
+    <button class="btn b1" onclick="add()">📥 Собрать данные (+<span id="cp">1</span> ГБ)</button>
+    <button class="btn b2" id="tb" onclick="train()">⚡ Обучить ИИ (<span id="tc">10</span> ГБ)</button>
+    <div class="bar-bg"><div class="bar" id="bar"></div></div>
+    <button class="btn b3" onclick="ad()">🎬 Реклама: Х2 буст (60с) <span id="bt"></span></button>
+  </div>
+  <div class="card">
+    <div class="item"><div><b>🕷️ Парсер (ур.<span id="u1">0</span>)</b><div class="lbl">+2 ГБ/сек</div></div><button class="buy" id="p1" onclick="buy(1)">$15</button></div>
+    <div class="item"><div><b>🎮 GPU (ур.<span id="u2">0</span>)</b><div class="lbl">+5 $/сек и +2 клик</div></div><button class="buy" id="p2" onclick="buy(2)">$50</button></div>
+    <div class="item"><div><b>🏢 Дата-центр (ур.<span id="u3">0</span>)</b><div class="lbl">+35 $/сек и +15 ГБ/с</div></div><button class="buy" id="p3" onclick="buy(3)">$300</button></div>
+  </div>
 </div>
-
-<div class="toast" id="toast"></div>
-
 <script>
-    let state = {
-        data: 0,
-        money: 0,
-        iq: 1.0,
-        trainCost: 10,
-        upgrades: { parser: 0, gpu: 0, dc: 0 }
-    };
+var s = { d: 0, m: 0, iq: 1, tc: 10, u: [0, 0, 0] };
+var tr = 0, bt = 0;
+var pr =;
 
-    const prices = { parser: 15, gpu: 50, dc: 300 };
-    let isTraining = false;
-    let boostTimer = 0;
-    let isVK = false;
+function mult() { return bt > 0 ? 2 : 1; }
+function cp() { return (1 + s.u[1] * 2) * mult(); }
+function adt() { return (s.u[0] * 2 + s.u[2] * 15) * mult(); }
+function amn() { return Math.floor((s.u[1] * 5 + s.u[2] * 35) * (s.iq * 0.5) * mult()); }
 
-    // Инициализация VK Bridge
-    if (typeof vkBridge !== 'undefined') {
-        vkBridge.send('VKWebAppInit')
-            .then(() => {
-                isVK = true;
-                // Загрузка сохранения из облака ВК
-                return vkBridge.send('VKWebAppStorageGet', { keys: ['ai_tycoon_save'] });
-            })
-            .then(res => {
-                if (res && res.keys && res.keys[0] && res.keys[0].value) {
-                    const saved = JSON.parse(res.keys[0].value);
-                    if (saved && saved.iq) {
-                        state = { ...state, ...saved };
-                        updateUI();
-                    }
-                }
-            })
-            .catch(() => {});
+function add() { s.d += cp(); ui(); }
+
+function train() {
+  if (tr || s.d < s.tc) return;
+  s.d -= s.tc; tr = 1; ui();
+  var p = 0;
+  var iv = setInterval(function() {
+    p += 5;
+    document.getElementById('bar').style.width = p + '%';
+    if (p >= 100) {
+      clearInterval(iv); tr = 0;
+      document.getElementById('bar').style.width = '0%';
+      s.iq = +(s.iq + 0.5).toFixed(1);
+      s.m += Math.floor(s.tc * 1.5 * s.iq);
+      s.tc = Math.floor(s.tc * 1.45);
+      save(); ui();
     }
-
-    function showToast(text) {
-        const t = document.getElementById('toast');
-        t.innerText = text;
-        t.style.opacity = 1;
-        setTimeout(() => t.style.opacity = 0, 2200);
-    }
-
-    function getMultiplier() { return boostTimer > 0 ? 2 : 1; }
-    function getClickPower() { return (1 + state.upgrades.gpu * 2) * getMultiplier(); }
-    function getAutoData() { return (state.upgrades.parser * 2 + state.upgrades.dc * 15) * getMultiplier(); }
-    function getAutoMoney() { return Math.floor((state.upgrades.gpu * 5 + state.upgrades.dc * 35) * (state.iq * 0.5) * getMultiplier()); }
-
-    function collectData() {
-        state.data += getClickPower();
-        updateUI();
-    }
-
-    function startTraining() {
-        if (isTraining || state.data < state.trainCost) return;
-        state.data -= state.trainCost;
-        isTraining = true;
-        document.getElementById('trainBtn').disabled = true;
-
-        let progress = 0;
-        const bar = document.getElementById('trainBar');
-        const interval = setInterval(() => {
-            progress += 5;
-            bar.style.width = progress + '%';
-            if (progress >= 100) {
-                clearInterval(interval);
-                isTraining = false;
-                bar.style.width = '0%';
-                state.iq = +(state.iq + 0.5).toFixed(1);
-                const reward = Math.floor(state.trainCost * 1.5 * state.iq);
-                state.money += reward;
-                state.trainCost = Math.floor(state.trainCost * 1.45);
-                showToast(`Модель обучена! IQ: ${state.iq} (+$${reward})`);
-                saveGame();
-                updateUI();
-            }
-        }, 120);
-    }
-
-    function getPrice(type) {
-        return Math.floor(prices[type] * Math.pow(1.35, state.upgrades[type]));
-    }
-
-    function buyUpgrade(type) {
-        const cost = getPrice(type);
-        if (state.money < cost) return;
-        state.money -= cost;
-        state.upgrades[type]++;
-        saveGame();
-        updateUI();
-    }
-
-    // Показ рекламы за вознаграждение ВК
-    function watchAdBoost() {
-        if (isVK) {
-            vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'reward' })
-                .then(data => {
-                    if (data.result) {
-                        boostTimer = 60;
-                        showToast('🚀 Буст Х2 активирован на 60 сек!');
-                        updateUI();
-                    }
-                })
-                .catch(() => showToast('Реклама пока не загрузилась, попробуйте позже'));
-        } else {
-            boostTimer = 60;
-            showToast('🧪 [Тест на ПК] Буст Х2 активирован на 60 сек!');
-            updateUI();
-        }
-    }
-
-    function saveGame() {
-        const json = JSON.stringify(state);
-        if (isVK) {
-            vkBridge.send('VKWebAppStorageSet', { key: 'ai_tycoon_save', value: json }).catch(() => {});
-        }
-try { localStorage.setItem('ai_tycoon_save', json); } catch(e) {}
+  }, 100);
 }
-function updateUI() {
-document.getElementById('dataVal').innerText = Math.floor(state.data);
-document.getElementById('iqVal').innerText = state.iq.toFixed(1);
-document.getElementById('moneyVal').innerText = Math.floor(state.money);
-document.getElementById('incomeVal').innerText = getAutoMoney();
-document.getElementById('clickPower').innerText = getClickPower();
-document.getElementById('trainCost').innerText = state.trainCost;
-const trainBtn = document.getElementById('trainBtn');
-trainBtn.disabled = isTraining || state.data < state.trainCost;
-['parser', 'gpu', 'dc'].forEach(type => {
-const p = getPrice(type);
-const btn = document.getElementById('buy' + type.charAt(0).toUpperCase() + type.slice(1));
-btn.innerText = '$' + p;
-btn.disabled = state.money < p;
-document.getElementById('lvl' + type.charAt(0).toUpperCase() + type.slice(1)).innerText = state.upgrades[type];
-});
-document.getElementById('boostBadge').innerText = boostTimer > 0 ? 🔥 Х2 (${boostTimer}с) : '';
+
+function cost(i) { return Math.floor(pr[i] * Math.pow(1.35, s.u[i])); }
+
+function buy(i) {
+  i--;
+  var c = cost(i);
+  if (s.m < c) return;
+  s.m -= c; s.u[i]++;
+  save(); ui();
 }
-setInterval(() => {
-state.data += getAutoData();
-state.money += getAutoMoney();
-if (boostTimer > 0) boostTimer--;
-updateUI();
+
+function ad() {
+  if (window.parent) {
+    window.parent.postMessage({ handler: 'VKWebAppShowNativeAds', params: { ad_format: 'reward' } }, '*');
+  }
+  bt = 60; ui();
+}
+
+function save() {
+  try { localStorage.setItem('s', JSON.stringify(s)); } catch (e) {}
+}
+
+function ui() {
+  document.getElementById('d').innerText = Math.floor(s.d);
+  document.getElementById('iq').innerText = s.iq.toFixed(1);
+  document.getElementById('m').innerText = Math.floor(s.m);
+  document.getElementById('inc').innerText = amn();
+  document.getElementById('cp').innerText = cp();
+  document.getElementById('tc').innerText = s.tc;
+  document.getElementById('tb').disabled = tr || s.d < s.tc;
+  for (var i = 0; i < 3; i++) {
+    var c = cost(i);
+    var b = document.getElementById('p' + (i + 1));
+    b.innerText = '$' + c;
+    b.disabled = s.m < c;
+    document.getElementById('u' + (i + 1)).innerText = s.u[i];
+  }
+  document.getElementById('bt').innerText = bt > 0 ? '(' + bt + 'с)' : '';
+}
+
+if (window.parent) {
+  window.parent.postMessage({ handler: 'VKWebAppInit', params: {} }, '*');
+}
+
+setInterval(function() {
+  s.d += adt(); s.m += amn();
+  if (bt > 0) bt--;
+  ui();
 }, 1000);
+
 try {
-const local = JSON.parse(localStorage.getItem('ai_tycoon_save'));
-if (local && local.iq) state = { ...state, ...local };
-} catch(e) {}
-updateUI();
+  var l = JSON.parse(localStorage.getItem('s'));
+  if (l && l.iq) s = Object.assign(s, l);
+} catch (e) {}
+ui();
 </script>
 </body>
 </html>
