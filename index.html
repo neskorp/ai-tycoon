@@ -1,130 +1,333 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>AI Tycoon</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AI Tycoon: Создай сверхразум</title>
 <style>
-*{box-sizing:border-box;user-select:none}
-body{margin:0;padding:15px;font-family:sans-serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center}
-.box{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
-.row,.card{background:#1e293b;padding:14px;border-radius:14px;border:1px solid #334155}
-.row{display:flex;justify-content:space-around;text-align:center}
-.val{font-size:20px;font-weight:bold;color:#38bdf8}
-.lbl{font-size:12px;color:#94a3b8}
-.btn{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:bold;color:#fff;cursor:pointer;margin-top:8px}
-.btn:disabled{opacity:.4}
-.b1{background:#2563eb;margin-top:0}.b2{background:#9333ea}.b3{background:#ea580c;font-size:13px}
-.bar-bg{height:12px;background:#0f172a;border-radius:6px;overflow:hidden;margin-top:8px}
-.bar{height:100%;width:0;background:#ec4899}
-.item{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:10px;border-radius:10px;margin-top:8px}
-.buy{background:#10b981;color:#000;border:none;padding:8px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
-.buy:disabled{background:#334155;color:#64748b}
+:root{--bg:#12102b;--pn:#1c1a40;--ln:#35306b;--tx:#eceaff;--mu:#9d99c9;--co:#ff6b8b;--am:#ffc857;--cy:#5ee3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+#app{max-width:980px;margin:0 auto;padding:10px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){#app{grid-template-columns:340px 1fr;align-items:start}#left{position:sticky;top:10px}}
+#left{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:14px;text-align:center}
+h1{font-size:18px;margin:0 0 2px;letter-spacing:.2px}
+#stage{color:var(--am);font-weight:700;font-size:15px}
+#bar{height:8px;background:#0c0a20;border-radius:6px;margin:8px 0 12px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--co));transition:width .3s}
+#data{font-size:34px;font-weight:800;line-height:1.1}
+#rate{color:var(--mu);font-size:13px;margin-top:2px}
+#core{position:relative;width:280px;max-width:100%;aspect-ratio:1;margin:8px auto 4px;touch-action:manipulation}
+#cv{width:100%;height:100%;border-radius:50%;cursor:pointer;display:block}
+.fl{position:absolute;pointer-events:none;font-weight:800;color:var(--am);text-shadow:0 1px 6px #000;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.bt{background:#2a2660;border:1px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:13px}
+.bt:hover{border-color:var(--cy)}
+.bt.hot{background:var(--co);border-color:var(--co);color:#1a0610;font-weight:700}
+#tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+#tabs button{flex:1;white-space:nowrap;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 8px;font-size:14px}
+#tabs button.on{background:var(--cy);color:#06222b;border-color:var(--cy);font-weight:700}
+.pn{display:none}.pn.on{display:block}
+.it{display:flex;align-items:center;gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left}
+.it.no{opacity:.45}
+.it:not(.no):hover{border-color:var(--cy)}
+.ic{font-size:26px;width:36px;text-align:center}
+.nm{font-weight:700;font-size:15px}.ds{color:var(--mu);font-size:12.5px}
+.in{flex:1;min-width:0}.pr{text-align:right;font-weight:700;color:var(--am);font-size:14px;white-space:nowrap}
+.cnt{font-size:22px;font-weight:800;color:var(--cy);min-width:34px;text-align:right}
+.mul{display:flex;gap:6px;margin-bottom:8px}.mul button{flex:1;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px}
+.mul button.on{border-color:var(--am);color:var(--am)}
+.ac.ok{border-color:var(--am)}.ac:not(.ok){opacity:.5}
+#chip{position:fixed;z-index:20;width:64px;height:64px;border-radius:50%;border:0;background:radial-gradient(circle,#fff 0,var(--am) 45%,var(--co));box-shadow:0 0 24px var(--am);font-size:30px;animation:pl 1s infinite alternate;display:none}
+@keyframes pl{to{transform:scale(1.15)}}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;border:1px solid var(--cy);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#win{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+#win div{background:var(--pn);border:2px solid var(--am);border-radius:20px;padding:24px;max-width:420px;text-align:center}
+#win h2{margin:0 0 8px;color:var(--am)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="box">
-  <div class="row">
-    <div><div class="val" id="d">0</div><div class="lbl">Датасеты (ГБ)</div></div>
-    <div><div class="val" style="color:#c084fc" id="iq">1.0</div><div class="lbl">IQ ИИ</div></div>
-    <div><div class="val" style="color:#4ade80">$<span id="m">0</span></div><div class="lbl">+$<span id="inc">0</span>/с</div></div>
-  </div>
-  <div class="card">
-    <button class="btn b1" onclick="add()">📥 Собрать данные (+<span id="cp">1</span> ГБ)</button>
-    <button class="btn b2" id="tb" onclick="train()">⚡ Обучить ИИ (<span id="tc">10</span> ГБ)</button>
-    <div class="bar-bg"><div class="bar" id="bar"></div></div>
-    <button class="btn b3" onclick="ad()">🎬 Реклама: Х2 буст (60с) <span id="bt"></span></button>
-  </div>
-  <div class="card">
-    <div class="item"><div><b>🕷️ Парсер (ур.<span id="u1">0</span>)</b><div class="lbl">+2 ГБ/сек</div></div><button class="buy" id="p1" onclick="buy(1)">$15</button></div>
-    <div class="item"><div><b>🎮 GPU (ур.<span id="u2">0</span>)</b><div class="lbl">+5 $/сек и +2 клик</div></div><button class="buy" id="p2" onclick="buy(2)">$50</button></div>
-    <div class="item"><div><b>🏢 Дата-центр (ур.<span id="u3">0</span>)</b><div class="lbl">+35 $/сек и +15 ГБ/с</div></div><button class="buy" id="p3" onclick="buy(3)">$300</button></div>
-  </div>
+<div id="app">
+  <section id="left">
+    <h1>AI Tycoon: Создай сверхразум</h1>
+    <div id="stage">Чат-бот</div>
+    <div id="bar"><i></i></div>
+    <div id="data">0</div>
+    <div id="rate">0 данных/сек</div>
+    <div id="core"><canvas id="cv" width="560" height="560" aria-label="Ядро ИИ: нажми, чтобы обучать"></canvas></div>
+    <div class="row2">
+      <button class="bt hot" id="adb">▶ ×2 на 60 сек</button>
+      <button class="bt" id="shb">Поделиться</button>
+    </div>
+    <div id="boost" style="color:var(--am);font-size:13px;margin-top:8px;min-height:16px"></div>
+  </section>
+  <main>
+    <nav id="tabs">
+      <button data-t="shop" class="on">Развитие</button>
+      <button data-t="lab">Лаборатория</button>
+      <button data-t="ach">Награды</button>
+      <button data-t="pre">Перезапуск</button>
+    </nav>
+    <div class="pn on" id="shop"><div class="mul"><button data-m="1" class="on">×1</button><button data-m="10">×10</button><button data-m="100">×100</button></div><div id="gl"></div></div>
+    <div class="pn" id="lab"><div id="rl"></div></div>
+    <div class="pn" id="ach"><div id="al"></div></div>
+    <div class="pn" id="pre"></div>
+  </main>
 </div>
+<button id="chip" aria-label="Утечка данных">💾</button>
+<div id="toast"></div>
+<div id="win"><div><h2>Сверхразум создан!</h2><p>Ваш ИИ превзошёл человечество в решении любых задач. Продолжайте развивать его — рекорды ещё впереди.</p><button class="bt hot" id="wc">Продолжить</button></div></div>
+
 <script>
-var s = { d: 0, m: 0, iq: 1, tc: 10, u: [0, 0, 0] };
-var tr = 0, bt = 0;
-var pr =;
-
-function mult() { return bt > 0 ? 2 : 1; }
-function cp() { return (1 + s.u[1] * 2) * mult(); }
-function adt() { return (s.u[0] * 2 + s.u[2] * 15) * mult(); }
-function amn() { return Math.floor((s.u[1] * 5 + s.u[2] * 35) * (s.iq * 0.5) * mult()); }
-
-function add() { s.d += cp(); ui(); }
-
-function train() {
-  if (tr || s.d < s.tc) return;
-  s.d -= s.tc; tr = 1; ui();
-  var p = 0;
-  var iv = setInterval(function() {
-    p += 5;
-    document.getElementById('bar').style.width = p + '%';
-    if (p >= 100) {
-      clearInterval(iv); tr = 0;
-      document.getElementById('bar').style.width = '0%';
-      s.iq = +(s.iq + 0.5).toFixed(1);
-      s.m += Math.floor(s.tc * 1.5 * s.iq);
-      s.tc = Math.floor(s.tc * 1.45);
-      save(); ui();
-    }
-  }, 100);
+(function(){
+'use strict';
+var G=[
+['🕷️','Скрейпер данных',15,.5],['🏷️','Разметчики',100,4],['🖥️','GPU-ферма',1100,32],
+['🏢','Дата-центр',12000,260],['🧠','Нейроморфный чип',130000,1400],['⚛️','Квантовый кластер',1.4e6,7800],
+['♻️','Самообучение',2e7,44000],['🤖','Рой агентов',3.3e8,260000],['🌌','Ядро сверхразума',5.1e9,1.6e6]];
+var R=[
+['Градиентный спуск','Клик ×2',100,'c',2],['Dropout','Клик ×3',2000,'c',3],
+['Attention','Скрейперы ×3',500,0,3],['Краудсорсинг','Разметчики ×3',3000,1,3],
+['RLHF','Весь доход ×1.5',1e5,'a',1.5],['CUDA-ядра','GPU-фермы ×3',3e4,2,3],
+['Жидкое охлаждение','Дата-центры ×3',3e5,3,3],['Спайковые сети','Нейрочипы ×3',3e6,4,3],
+['Кубиты','Квантовые кластеры ×3',3e7,5,3],['Масштабирование','Весь доход ×2',5e7,'a',2],
+['Синтетические данные','Самообучение ×3',5e8,6,3],['Мультиагентность','Рой агентов ×3',8e9,7,3],
+['Выравнивание целей','Ядро ×3',1e11,8,3],['Рекурсивное улучшение','Весь доход ×3',5e11,'a',3]];
+var ST=[[0,'Чат-бот'],[1e4,'Умный ассистент'],[1e7,'Мультимодальная модель'],[1e11,'AGI — общий интеллект'],[1e16,'Сверхразум']];
+var A=[
+['Первый клик','1 клик',function(s){return s.clk>=1}],['Прилежный ученик','100 кликов',function(s){return s.clk>=100}],
+['Мастер кликов','1 000 кликов',function(s){return s.clk>=1000}],['Одержимый','10 000 кликов',function(s){return s.clk>=1e4}],
+['Малый бизнес','10 построек',function(s){return cnt(s)>=10}],['Корпорация','50 построек',function(s){return cnt(s)>=50}],
+['Империя','200 построек',function(s){return cnt(s)>=200}],['Стабильный поток','10 данных/сек',function(){return dps()>=10}],
+['Тысячник','1 тыс. данных/сек',function(){return dps()>=1e3}],['Миллионник','1 млн данных/сек',function(){return dps()>=1e6}],
+['Миллиардник','1 млрд данных/сек',function(){return dps()>=1e9}],['Умнее ассистента','Мультимодальная модель',function(s){return s.tot>=1e7}],
+['Общий интеллект','Достичь AGI',function(s){return s.tot>=1e11}],['Полный набор','Все типы построек',function(s){return s.g.every(function(x){return x>0})}],
+['Новый цикл','Первый перезапуск',function(s){return s.tok>0}]];
+var S,B=null,mulN=1;
+function def(){return{d:0,tot:0,run:0,clk:0,g:G.map(function(){return 0}),r:[],tok:0,ach:[],sv:Date.now(),be:0,won:0}}
+function $(q){return document.querySelector(q)}
+function cnt(s){return s.g.reduce(function(a,b){return a+b},0)}
+function fmt(n){
+  if(n<1e3)return n<10&&n%1?n.toFixed(1):Math.floor(n)+'';
+  var u=['тыс','млн','млрд','трлн','квдрлн','квнтлн','скстлн'],i=-1;
+  while(n>=1e3&&i<u.length-1){n/=1e3;i++}
+  return n.toFixed(n<10?2:n<100?1:0)+' '+u[i];
 }
-
-function cost(i) { return Math.floor(pr[i] * Math.pow(1.35, s.u[i])); }
-
-function buy(i) {
-  i--;
-  var c = cost(i);
-  if (s.m < c) return;
-  s.m -= c; s.u[i]++;
-  save(); ui();
+function gm(i){var m=1;S.r.forEach(function(id){if(R[id][3]===i)m*=R[id][4]});return m}
+function glob(){
+  var m=(1+.05*S.tok)*(1+.02*S.ach.length);
+  S.r.forEach(function(id){if(R[id][3]==='a')m*=R[id][4]});
+  if(Date.now()<S.be)m*=2;
+  return m;
 }
+function dps(){var t=0;G.forEach(function(g,i){t+=S.g[i]*g[3]*gm(i)});return t*glob()}
+function cp(){var c=1;S.r.forEach(function(id){if(R[id][3]==='c')c*=R[id][4]});return(c+dps()*.03*c)*(Date.now()<S.be?2:1)*(1+.05*S.tok)}
+function cost(i,n){var b=G[i][2],c=S.g[i];return b*Math.pow(1.15,c)*(Math.pow(1.15,n)-1)/.15}
+function maxN(i){var n=0;while(n<mulN&&cost(i,n+1)<=S.d)n++;return n}
+function gain(n){S.d+=n;S.tot+=n;S.run+=n}
+function toast(t){var e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.h);toast.h=setTimeout(function(){e.className=''},2400)}
 
-function ad() {
-  if (window.parent) {
-    window.parent.postMessage({ handler: 'VKWebAppShowNativeAds', params: { ad_format: 'reward' } }, '*');
+/* ---------- сохранение ---------- */
+function save(){
+  S.sv=Date.now();var j=JSON.stringify(S);
+  try{localStorage.setItem('aitycoon',j)}catch(e){}
+  if(B)try{B.send('VKWebAppStorageSet',{key:'ai_save',value:j}).catch(function(){})}catch(e){}
+}
+function apply(o,offline){
+  var d=def();S=Object.assign(d,o);
+  while(S.g.length<G.length)S.g.push(0);
+  if(offline){
+    var sec=Math.min((Date.now()-S.sv)/1000,28800);
+    if(sec>30){var e=dps()*sec*.5;if(e>0){gain(e);toast('Пока вас не было, ИИ собрал '+fmt(e)+' данных')}}
   }
-  bt = 60; ui();
+  buildShop();buildLab();buildPre();buildAch();
 }
 
-function save() {
-  try { localStorage.setItem('s', JSON.stringify(s)); } catch (e) {}
+/* ---------- интерфейс ---------- */
+function buildShop(){
+  var h='';
+  G.forEach(function(g,i){
+    h+='<button class="it" data-i="'+i+'"><span class="ic">'+g[0]+'</span><span class="in"><div class="nm">'+g[1]+'</div><div class="ds"></div></span><span class="pr"></span><span class="cnt"></span></button>';
+  });
+  $('#gl').innerHTML=h;
+}
+function buildLab(){
+  var h='';
+  R.forEach(function(r,i){
+    if(S.r.indexOf(i)>-1)return;
+    h+='<button class="it" data-r="'+i+'"><span class="ic">🔬</span><span class="in"><div class="nm">'+r[0]+'</div><div class="ds">'+r[1]+'</div></span><span class="pr">'+fmt(r[2])+'</span></button>';
+  });
+  $('#rl').innerHTML=h||'<p style="color:var(--mu);text-align:center">Все исследования завершены.</p>';
+}
+function buildAch(){
+  var h='';
+  A.forEach(function(a,i){
+    var ok=S.ach.indexOf(i)>-1;
+    h+='<div class="it ac'+(ok?' ok':'')+'"><span class="ic">'+(ok?'🏆':'🔒')+'</span><span class="in"><div class="nm">'+a[0]+'</div><div class="ds">'+a[1]+' · +2% к доходу</div></span></div>';
+  });
+  $('#al').innerHTML=h;
+}
+function gainTok(){return Math.floor(Math.sqrt(S.run/1e8))}
+function buildPre(){
+  var g=gainTok();
+  $('#pre').innerHTML='<div class="it" style="display:block;cursor:default"><div class="nm">Перезапуск архитектуры</div><p class="ds">Сбросьте данные, постройки и исследования, чтобы получить токены. Каждый токен даёт +5% к доходу и кликам навсегда.</p><p>Токенов сейчас: <b style="color:var(--cy)">'+S.tok+'</b> (бонус +'+S.tok*5+'%)</p><p>За текущий забег: <b style="color:var(--am)">+'+g+'</b></p><button class="bt hot" id="rst"'+(g<1?' disabled style="opacity:.5"':'')+'>'+(g<1?'Нужно собрать 100 млн данных за забег':'Перезапустить за +'+g+' токенов')+'</button></div>';
+}
+function render(){
+  $('#data').textContent=fmt(S.d);
+  var dp=dps();
+  $('#rate').textContent=fmt(dp)+' данных/сек · клик +'+fmt(cp());
+  var si=0;ST.forEach(function(s,i){if(S.tot>=s[0])si=i});
+  $('#stage').textContent=ST[si][1];
+  var nx=ST[si+1],p=1;
+  if(nx){var a=Math.log10(Math.max(ST[si][0],1)),b=Math.log10(nx[0]);p=si?(Math.log10(Math.max(S.tot,1))-a)/(b-a):S.tot/nx[0]}
+  $('#bar i').style.width=Math.min(100,p*100)+'%';
+  var rows=document.querySelectorAll('#gl .it');
+  G.forEach(function(g,i){
+    var r=rows[i],n=maxN(i),c=cost(i,n||1),vis=i===0||S.tot>=G[i][2]*.4||S.g[i]>0;
+    r.style.display=vis?'':'none';
+    r.className='it'+(n?'':' no');
+    r.children[1].children[1].textContent='+'+fmt(g[3]*gm(i)*glob())+'/сек каждый';
+    r.children[2].textContent=(n?'×'+n+' · ':'')+fmt(c);
+    r.children[3].textContent=S.g[i];
+  });
+  document.querySelectorAll('#rl .it').forEach(function(r){
+    r.className='it'+(S.d>=R[r.dataset.r][2]?'':' no');
+  });
+  var be=S.be-Date.now();
+  $('#boost').textContent=be>0?'Бонус ×2 ещё '+Math.ceil(be/1000)+' с':'';
+  A.forEach(function(a,i){
+    if(S.ach.indexOf(i)<0&&a[2](S)){S.ach.push(i);toast('Награда: '+a[0]+' (+2% к доходу)');buildAch()}
+  });
+  if(S.tot>=1e16&&!S.won){S.won=1;$('#win').style.display='flex'}
 }
 
-function ui() {
-  document.getElementById('d').innerText = Math.floor(s.d);
-  document.getElementById('iq').innerText = s.iq.toFixed(1);
-  document.getElementById('m').innerText = Math.floor(s.m);
-  document.getElementById('inc').innerText = amn();
-  document.getElementById('cp').innerText = cp();
-  document.getElementById('tc').innerText = s.tc;
-  document.getElementById('tb').disabled = tr || s.d < s.tc;
-  for (var i = 0; i < 3; i++) {
-    var c = cost(i);
-    var b = document.getElementById('p' + (i + 1));
-    b.innerText = '$' + c;
-    b.disabled = s.m < c;
-    document.getElementById('u' + (i + 1)).innerText = s.u[i];
+/* ---------- ядро (canvas) ---------- */
+var cv=$('#cv'),cx=cv.getContext('2d'),nodes=[],pulse=0,ang=0;
+for(var k=0;k<22;k++)nodes.push({a:Math.random()*6.28,b:Math.random()*6.28,r:.35+Math.random()*.55,s:(Math.random()-.5)*.012});
+function draw(){
+  var W=560,c=W/2;cx.clearRect(0,0,W,W);
+  ang+=.004;pulse*=.9;
+  var si=0;ST.forEach(function(s,i){if(S.tot>=s[0])si=i});
+  var hue=190+si*38,R0=130+pulse*40+si*8;
+  var g=cx.createRadialGradient(c,c,10,c,c,R0*1.7);
+  g.addColorStop(0,'hsla('+hue+',95%,70%,.95)');g.addColorStop(.35,'hsla('+(hue+40)+',80%,45%,.55)');g.addColorStop(1,'hsla('+hue+',80%,30%,0)');
+  cx.fillStyle=g;cx.beginPath();cx.arc(c,c,R0*1.7,0,6.28);cx.fill();
+  var pts=nodes.map(function(n){
+    n.a+=n.s;var x=Math.cos(n.a+ang)*n.r*200,y=Math.sin(n.b+n.a*1.3)*n.r*200;
+    return[c+x,c+y]});
+  cx.lineWidth=1.5;
+  for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){
+    var dx=pts[i][0]-pts[j][0],dy=pts[i][1]-pts[j][1],d=Math.sqrt(dx*dx+dy*dy);
+    if(d<110){cx.strokeStyle='rgba(255,255,255,'+(.55-d/220)+')';cx.beginPath();cx.moveTo(pts[i][0],pts[i][1]);cx.lineTo(pts[j][0],pts[j][1]);cx.stroke()}
   }
-  document.getElementById('bt').innerText = bt > 0 ? '(' + bt + 'с)' : '';
+  cx.fillStyle='#fff';
+  pts.forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],4,0,6.28);cx.fill()});
+  requestAnimationFrame(draw);
 }
-
-if (window.parent) {
-  window.parent.postMessage({ handler: 'VKWebAppInit', params: {} }, '*');
+function click(e){
+  var r=cv.getBoundingClientRect(),x=(e.clientX-r.left),y=(e.clientY-r.top);
+  var v=cp();gain(v);S.clk++;pulse=1;
+  var f=document.createElement('span');f.className='fl';f.textContent='+'+fmt(v);
+  f.style.left=(x-14)+'px';f.style.top=(y-14)+'px';$('#core').appendChild(f);
+  setTimeout(function(){f.remove()},900);
+  if(navigator.vibrate&&Math.random()<.1)navigator.vibrate(8);
 }
+cv.addEventListener('pointerdown',function(e){e.preventDefault();click(e)});
 
-setInterval(function() {
-  s.d += adt(); s.m += amn();
-  if (bt > 0) bt--;
-  ui();
-}, 1000);
+/* ---------- события ---------- */
+$('#gl').addEventListener('click',function(e){
+  var b=e.target.closest('.it');if(!b)return;
+  var i=+b.dataset.i,n=maxN(i);
+  if(n){S.d-=cost(i,n);S.g[i]+=n;render()}
+});
+$('#rl').addEventListener('click',function(e){
+  var b=e.target.closest('.it');if(!b)return;
+  var i=+b.dataset.r;
+  if(S.d>=R[i][2]){S.d-=R[i][2];S.r.push(i);buildLab();render();toast('Исследовано: '+R[i][0])}
+});
+document.querySelector('.mul').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  mulN=+b.dataset.m;
+  document.querySelectorAll('.mul button').forEach(function(x){x.classList.toggle('on',x===b)});
+  render();
+});
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+  document.querySelectorAll('.pn').forEach(function(x){x.classList.toggle('on',x.id===b.dataset.t)});
+  if(b.dataset.t==='pre')buildPre();
+});
+$('#pre').addEventListener('click',function(e){
+  if(e.target.id!=='rst')return;
+  var g=gainTok();if(g<1)return;
+  if(!confirm('Перезапустить архитектуру? Вы получите '+g+' токенов.'))return;
+  var o=def();o.tok=S.tok+g;o.ach=S.ach;o.clk=S.clk;o.won=S.won;o.tot=S.tot;
+  S=o;buildShop();buildLab();buildPre();render();save();toast('Новый цикл начат. Токены: '+S.tok);
+});
+function boost(){S.be=Math.max(Date.now(),S.be)+60000;toast('Бонус ×2 на 60 секунд')}
+$('#adb').addEventListener('click',function(){
+  if(B){
+    B.send('VKWebAppShowNativeAds',{ad_format:'reward'}).then(function(r){if(r&&r.result)boost();else toast('Реклама не показана')}).catch(function(){toast('Реклама сейчас недоступна')});
+  }else boost(); /* вне VK — тестовый режим без рекламы */
+});
+$('#shb').addEventListener('click',function(){
+  var t='Я развиваю ИИ в «AI Tycoon»! Уже '+ST.reduce(function(a,s){return S.tot>=s[0]?s[1]:a},'')+'. Попробуй и ты!';
+  if(B)B.send('VKWebAppShare',{link:location.href}).catch(function(){});
+  else if(navigator.share)navigator.share({title:'AI Tycoon',text:t,url:location.href}).catch(function(){});
+  else toast('Скопируйте ссылку на игру и отправьте друзьям');
+});
+$('#wc').addEventListener('click',function(){$('#win').style.display='none'});
 
-try {
-  var l = JSON.parse(localStorage.getItem('s'));
-  if (l && l.iq) s = Object.assign(s, l);
-} catch (e) {}
-ui();
+/* утечка данных — бонусный чип */
+var chip=$('#chip');
+function spawn(){
+  chip.style.left=(10+Math.random()*(innerWidth-84))+'px';
+  chip.style.top=(70+Math.random()*(innerHeight-160))+'px';
+  chip.style.display='block';
+  clearTimeout(spawn.h);
+  spawn.h=setTimeout(function(){chip.style.display='none';next()},12000);
+}
+function next(){setTimeout(spawn,45000+Math.random()*45000)}
+chip.addEventListener('click',function(){
+  chip.style.display='none';clearTimeout(spawn.h);
+  var v=Math.max(dps()*90,cp()*50,50);gain(v);toast('Утечка данных! +'+fmt(v));next();
+});
+
+/* ---------- запуск ---------- */
+var raw=null;try{raw=localStorage.getItem('aitycoon')}catch(e){}
+apply(raw?JSON.parse(raw):def(),!!raw);
+render();draw();next();
+var last=Date.now();
+setInterval(function(){
+  var n=Date.now(),dt=(n-last)/1000;last=n;
+  gain(dps()*Math.min(dt,5));render();
+},100);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+window.addEventListener('pagehide',save);
+
+/* VK Bridge (подгружается динамически; без VK игра работает автономно) */
+try{
+  var sc=document.createElement('script');
+  sc.src='https://unpkg.com/@vkontakte/vk-bridge@2.15.2/dist/browser.min.js';
+  sc.onload=function(){
+    try{
+      B=window.vkBridge;B.send('VKWebAppInit');
+      B.send('VKWebAppStorageGet',{keys:['ai_save']}).then(function(r){
+        var v=r.keys&&r.keys[0]&&r.keys[0].value;
+        if(v){var o=JSON.parse(v);if(o.sv>S.sv){apply(o,true);render()}}
+      }).catch(function(){});
+    }catch(e){B=null}
+  };
+  document.head.appendChild(sc);
+}catch(e){}
+})();
 </script>
 </body>
 </html>
